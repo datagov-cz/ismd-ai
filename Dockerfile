@@ -1,59 +1,48 @@
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - #
-FROM node:21.7.2-slim AS frontend
+FROM maven:3.9.9-eclipse-temurin-17 AS build
 
-WORKDIR /opt/frontend
+WORKDIR /workspace
 
-# Set argument for building.
-ARG VITE_INSTANCE_NAME=Docker
+COPY pom.xml .
+RUN mvn -B dependency:go-offline
 
-# Copy the package files into the container.
-COPY ./semantic-modeling-assistant-frontend/package.json ./semantic-modeling-assistant-frontend/package-lock.json ./
+COPY src ./src
+RUN mvn -B package -DskipTests
 
-# Install from the lock file.
-RUN npm ci
+FROM eclipse-temurin:17-jre
 
-# Copy sources and build, use together with .dockerignore file.
-COPY ./semantic-modeling-assistant-frontend/ .
+WORKDIR /app
 
-# Build the repository.
-RUN npm run build
+RUN groupadd --system app && useradd --system --gid app app
 
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - #
-FROM python:3.13.5
+COPY --from=build /workspace/target/*.jar app.jar
 
-# Create a new user
-RUN groupadd -g 1000 user && \
-  useradd -m -u 1000 -g 1000 -s /bin/bash user
+# Application Insights Java agent — baked in but NOT activated here on purpose.
+# Activation is a runtime toggle: Terraform sets
+# JAVA_TOOL_OPTIONS=-javaagent:/app/applicationinsights-agent.jar per env
+# (enable_app_insights_agent), so one image serves all envs and telemetry can be
+# flipped on/off without a rebuild. The agent reads APPLICATIONINSIGHTS_CONNECTION_STRING
+# (injected by TF) for its destination. Placed before chown so the non-root app
+# user can read it.
+ADD https://github.com/microsoft/ApplicationInsights-Java/releases/download/3.6.2/applicationinsights-agent-3.6.2.jar /app/applicationinsights-agent.jar
 
-USER user
+RUN chown -R app:app /app
 
-# Set the working directory in the container.
-WORKDIR /opt/backend
+USER app
 
-# Copy the requirements file into the container.
-COPY ./semantic-modeling-assistant-backend/requirements.txt .
+ENV APP_DB_HOST=postgres \
+    APP_DB_PORT=5432 \
+    APP_DB_NAME=ismd \
+    APP_DB_USER=ismd \
+    APP_DB_PASSWORD=ismd \
+    APP_LLM_ENABLED=false \
+    APP_LLM_PROVIDER=OPENAI \
+    APP_LLM_MODEL=gpt-4o-mini \
+    APP_LLM_API_KEY="" \
+    APP_LLM_ENDPOINT_URL="" \
+    APP_LLM_MAX_TOKENS=1024 \
+    APP_LLM_TEMPERATURE=0.2 \
+    APP_LLM_TIMEOUT=60s
 
-# Install the Python dependencies.
-RUN pip install --no-cache-dir -r requirements.txt
+EXPOSE 8080
 
-# Add pip install directory to path.
-ENV PATH="/home/user/.local/bin:${PATH}"
-
-# Copy the rest of the application code into the container
-COPY ./semantic-modeling-assistant-backend/src/ .
-
-# Expose the port the app runs on.
-EXPOSE 5000
-
-# Default env properties.
-WORKDIR /data
-ENV DATA_DIRECTORY=/data
-
-# Copy frontend files.
-WORKDIR /opt/frontend
-COPY --from=frontend /opt/frontend/dist/ ./
-ENV STATIC_DIRECTORY=/opt/frontend
-
-# Get to the right directory.
-WORKDIR /opt/backend/
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "80"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
