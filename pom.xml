@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>cz.cvut.ismd</groupId>
+    <groupId>cz.dia.ismd.assistant</groupId>
     <artifactId>semantic-modeling-assistant</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>Semantic Modeling Assistant Backend</name>
