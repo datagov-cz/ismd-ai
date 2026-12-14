@@ -1,8 +1,8 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
 import cz.dia.ismd.assistant.model.job.JobKind;
 import cz.dia.ismd.assistant.model.job.JobStatus;
 import cz.dia.ismd.assistant.model.job.SuggestionJob;
@@ -110,7 +110,7 @@ public class SuggestionJobRepository {
         if (kind == JobKind.VOCABULARY) {
             try {
                 job.updateVocabularyDraft(objectMapper.readValue(suggestionsJson, VocabularyDraft.class));
-            } catch (JsonProcessingException exception) {
+            } catch (JacksonException exception) {
                 throw new IllegalStateException("Could not deserialize vocabulary job", exception);
             }
         }
@@ -126,7 +126,7 @@ public class SuggestionJobRepository {
         };
         try {
             return objectMapper.writeValueAsString(suggestions);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Could not serialize suggestion job " + job.jobId(), exception);
         }
     }
@@ -135,7 +135,7 @@ public class SuggestionJobRepository {
         JavaType listType = objectMapper.getTypeFactory().constructCollectionType(List.class, suggestionType);
         try {
             return objectMapper.readValue(json, listType);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Could not deserialize persisted suggestion job", exception);
         }
     }

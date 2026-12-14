@@ -1,9 +1,10 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import cz.dia.ismd.assistant.config.LlmProperties;
 import cz.dia.ismd.assistant.config.LlmProperties.ReasoningEffort;
 import cz.dia.ismd.assistant.config.LlmProperties.TextVerbosity;
@@ -55,8 +56,9 @@ class LlmClientStructuredOutputTests {
 
     @Test
     void streamsEachCompleteSuggestionBeforeTheTerminalEvent() throws Exception {
-        ObjectMapper objectMapper = new ObjectMapper()
-                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         URI endpoint = URI.create("https://llm.test/responses");
@@ -162,8 +164,9 @@ class LlmClientStructuredOutputTests {
     @ParameterizedTest
     @EnumSource(LlmProvider.class)
     void sendsProviderSpecificSchemaAndReturnsTypedSuggestions(LlmProvider provider) throws Exception {
-        ObjectMapper objectMapper = new ObjectMapper()
-                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         URI endpoint = URI.create("https://llm.test/completions");
@@ -215,8 +218,9 @@ class LlmClientStructuredOutputTests {
     @ParameterizedTest
     @EnumSource(LlmProvider.class)
     void omitsTemperatureWhenNeitherRequestNorConfigurationProvidesIt(LlmProvider provider) throws Exception {
-        ObjectMapper objectMapper = new ObjectMapper()
-                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         URI endpoint = URI.create("https://llm.test/completions");
@@ -370,8 +374,9 @@ class LlmClientStructuredOutputTests {
             int expectedOutputTokens,
             String expectedFailureReason
     ) throws Exception {
-        ObjectMapper objectMapper = new ObjectMapper()
-                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         URI endpoint = URI.create("https://llm.test/stream");
@@ -404,8 +409,9 @@ class LlmClientStructuredOutputTests {
             String events,
             int expectedOutputTokens
     ) throws Exception {
-        ObjectMapper objectMapper = new ObjectMapper()
-                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         URI endpoint = URI.create("https://llm.test/stream");
