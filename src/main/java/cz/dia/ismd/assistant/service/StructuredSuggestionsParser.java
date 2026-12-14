@@ -1,7 +1,7 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import cz.dia.ismd.assistant.exception.LlmException;
 
 import java.util.Objects;
@@ -105,7 +105,7 @@ final class StructuredSuggestionsParser<T> {
     private void publish(String json) {
         try {
             consumer.accept(objectMapper.readValue(json, suggestionType));
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new LlmException("LLM provider streamed an invalid suggestion", exception);
         }
     }

@@ -1,6 +1,6 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import cz.dia.ismd.assistant.model.legal.LegalActRepositoryRecord;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;

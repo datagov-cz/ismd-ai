@@ -1,8 +1,9 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
 import cz.dia.ismd.assistant.api.suggestion.attribute.PropertySuggestionJobRequest;
 import cz.dia.ismd.assistant.model.legal.LegalActText;
 import cz.dia.ismd.assistant.model.llm.LlmCompletionRequest;
@@ -24,8 +25,9 @@ class PropertySuggestionLlmServiceTests {
     @Test
     void sendsRequestAndLegalTextsUsingPropertyStructuredOutput() throws Exception {
         LlmClient llmClient = mock(LlmClient.class);
-        ObjectMapper objectMapper = new ObjectMapper()
-                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         PropertySuggestionLlmService service = new PropertySuggestionLlmService(llmClient, objectMapper);
         PropertySuggestionJobRequest request = new PropertySuggestionJobRequest(
                 2, "class_001", List.of("/eli/cz/sb/2024/1/par_1"), "Osoby", null);

@@ -1,6 +1,6 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import cz.dia.ismd.assistant.api.suggestion.attribute.PropertySuggestionJobRequest;
 import cz.dia.ismd.assistant.api.suggestion.vocabulary.VocabularyRegenerationJobRequest;
 import cz.dia.ismd.assistant.model.legal.LegalActText;

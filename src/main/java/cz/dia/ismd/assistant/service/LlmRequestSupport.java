@@ -1,9 +1,9 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import cz.dia.ismd.assistant.exception.LlmException;
 import cz.dia.ismd.assistant.model.legal.LegalActText;
 import cz.dia.ismd.assistant.model.suggestion.TermType;
@@ -44,7 +44,7 @@ final class LlmRequestSupport {
                     .map(text -> new LegalTextSource(text.path(), text.legalText()))
                     .toList();
             return objectMapper.writeValueAsString(new SuggestionPrompt(request, sources));
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new LlmException(suggestionKind + " suggestion request could not be serialized", exception);
         }
     }

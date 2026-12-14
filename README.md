@@ -61,6 +61,7 @@ values instead.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `APP_ENVIRONMENT` | `production` | Runtime mode. `dev` and `development` enable development-only mock endpoints. |
+| `APP_HTTP_LOGGING_REQUEST_CACHE_LIMIT_BYTES` | `65536` (64 KiB) | Maximum request body bytes cached per request for debug logging. |
 | `OIDC_ISSUER_URI` | `http://localhost:8081/realms/ismd` | Expected OpenID Connect issuer used to validate bearer JWTs. |
 | `OIDC_JWK_SET_URI` | `http://localhost:8081/realms/ismd/protocol/openid-connect/certs` | Endpoint providing public keys used to verify bearer JWT signatures. |
 | `APP_SPARQL_ENDPOINT_URL` | `https://opendata.eselpoint.gov.cz/sparql` | SPARQL endpoint queried for legal-act data. |

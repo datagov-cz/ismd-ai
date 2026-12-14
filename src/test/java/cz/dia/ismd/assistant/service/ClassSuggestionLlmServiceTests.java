@@ -1,8 +1,9 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
 import cz.dia.ismd.assistant.api.suggestion.classsuggestion.ClassSuggestionJobRequest;
 import cz.dia.ismd.assistant.model.legal.LegalActText;
 import cz.dia.ismd.assistant.model.llm.ClassSuggestionLlmResponse;
@@ -24,8 +25,9 @@ class ClassSuggestionLlmServiceTests {
     @Test
     void sendsLegalTextsToLlmWithTheirPaths() throws Exception {
         LlmClient llmClient = mock(LlmClient.class);
-        ObjectMapper objectMapper = new ObjectMapper()
-                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         ClassSuggestionLlmService service = new ClassSuggestionLlmService(llmClient, objectMapper);
         ClassSuggestionJobRequest request = new ClassSuggestionJobRequest(
                 2, List.of("/eli/cz/sb/2024/1/2024-01-01/par_1"), "Osoby", null);
