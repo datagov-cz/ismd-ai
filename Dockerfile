@@ -23,7 +23,7 @@ COPY --from=build /workspace/target/*.jar app.jar
 # flipped on/off without a rebuild. The agent reads APPLICATIONINSIGHTS_CONNECTION_STRING
 # (injected by TF) for its destination. Placed before chown so the non-root app
 # user can read it.
-ADD https://github.com/microsoft/ApplicationInsights-Java/releases/download/3.6.2/applicationinsights-agent-3.6.2.jar /app/applicationinsights-agent.jar
+ADD https://github.com/microsoft/ApplicationInsights-Java/releases/download/3.7.11/applicationinsights-agent-3.7.11.jar /app/applicationinsights-agent.jar
 
 RUN chown -R app:app /app
 
