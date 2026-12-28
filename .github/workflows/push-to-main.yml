@@ -99,6 +99,7 @@ jobs:
   # Sync dev with main after the release build
   sync-dev:
     needs: [create-tag, build-docker]
+    continue-on-error: true
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -109,17 +110,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up SSH agent
-        uses: webfactory/ssh-agent@v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.DEPLOY_KEY }}
-
-      - name: Configure Git
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git remote set-url origin git@github.com:${{ github.repository }}.git
-
       - name: Create sync PR from main to dev
         env:
           GH_TOKEN: ${{ github.token }}
@@ -129,6 +119,11 @@ jobs:
 
           VERSION="${{ needs.create-tag.outputs.version }}"
           SYNC_BRANCH="sync-main-to-dev-v${VERSION}"
+
+          if [ "$(git merge-tree --write-tree origin/dev origin/main)" = "$(git rev-parse 'origin/dev^{tree}')" ]; then
+            echo "dev already has everything on main, no sync needed" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
 
           echo "Creating sync branch $SYNC_BRANCH from main..."
           git checkout -b $SYNC_BRANCH origin/main
