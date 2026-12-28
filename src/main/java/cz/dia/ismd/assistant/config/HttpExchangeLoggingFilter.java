@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
@@ -26,6 +27,14 @@ public class HttpExchangeLoggingFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(HttpExchangeLoggingFilter.class);
     private static final int MAX_BODY_LENGTH = 10_000;
 
+    private final int requestCacheLimitBytes;
+
+    public HttpExchangeLoggingFilter(
+            @Value("${app.http-logging.request-cache-limit-bytes}") int requestCacheLimitBytes
+    ) {
+        this.requestCacheLimitBytes = requestCacheLimitBytes;
+    }
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -34,7 +43,7 @@ public class HttpExchangeLoggingFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         String requestId = UUID.randomUUID().toString();
         long startedAt = System.currentTimeMillis();
-        ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request);
+        ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request, requestCacheLimitBytes);
         ContentCachingResponseWrapper wrappedResponse = new ContentCachingResponseWrapper(response);
 
         try {

@@ -1,7 +1,8 @@
 package cz.dia.ismd.assistant;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
 import cz.dia.ismd.assistant.api.suggestion.classsuggestion.ClassSuggestionJobRequest;
 import org.junit.jupiter.api.Test;
 
@@ -9,8 +10,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class KnownConceptualModelDeserializationTests {
 
-    private final ObjectMapper objectMapper = new ObjectMapper()
-            .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+            .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+            .build();
 
     @Test
     void acceptsTermIdWithAnyStringValueInKnownConceptualModel() throws Exception {

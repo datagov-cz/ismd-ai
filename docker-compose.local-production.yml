@@ -10,6 +10,7 @@ services:
     environment:
       LOGGING_LEVEL_ROOT: DEBUG    
       APP_ENVIRONMENT: production
+      APP_HTTP_LOGGING_REQUEST_CACHE_LIMIT_BYTES: ${APP_HTTP_LOGGING_REQUEST_CACHE_LIMIT_BYTES:-65536}
       OIDC_ISSUER_URI: http://localhost:8081/realms/ismd
       OIDC_JWK_SET_URI: http://keycloak:8080/realms/ismd/protocol/openid-connect/certs
       APP_SPARQL_ENDPOINT_URL: ${APP_SPARQL_ENDPOINT_URL:-https://opendata.eselpoint.gov.cz/sparql}

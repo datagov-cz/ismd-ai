@@ -1,6 +1,8 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
 import cz.dia.ismd.assistant.api.suggestion.vocabulary.VocabularyRegenerationJobRequest;
 import cz.dia.ismd.assistant.model.legal.LegalActText;
 import cz.dia.ismd.assistant.model.llm.LlmCompletionRequest;
@@ -16,7 +18,9 @@ import static org.mockito.ArgumentMatchers.*;
 class ConceptRegenerationLlmServiceTests {
     @Test
     void sendsActualTargetAndSourcesAndRequestsOnlyMutableMetadata() throws Exception {
-        var mapper = new ObjectMapper().setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        var mapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         var client = mock(LlmClient.class);
         var target = new KnownAttributeTerm("attribute-volume", new IdReference("motorcycle"), LangString.cs("Objem"), null, null, null);
         var model = new KnownConceptualModel(List.of(), List.of(target), List.of());

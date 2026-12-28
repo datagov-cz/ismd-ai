@@ -1,7 +1,8 @@
 package cz.dia.ismd.assistant.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
 import cz.dia.ismd.assistant.model.suggestion.classsuggestion.ClassSuggestion;
 import org.junit.jupiter.api.Test;
 
@@ -14,8 +15,9 @@ class StructuredSuggestionsParserTests {
 
     @Test
     void publishesOnlyFullyClosedSuggestionObjectsAndDoesNotRepeatThem() {
-        ObjectMapper objectMapper = new ObjectMapper()
-                .setPropertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE);
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .build();
         List<ClassSuggestion> published = new ArrayList<>();
         StructuredSuggestionsParser<ClassSuggestion> parser =
                 new StructuredSuggestionsParser<>(objectMapper, ClassSuggestion.class, published::add);
